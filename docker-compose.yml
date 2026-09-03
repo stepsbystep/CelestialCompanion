@@ -1,0 +1,10 @@
+services:
+  streamlit-app:
+    build: .
+    container_name: streamlit_dynamic_github
+    ports:
+      - "8501:8501"
+    environment:
+      # Pass your GitHub repository URL here
+      - REPO_URL=https://github.com/stepsbystep/celestialcompanion.git
+    restart: always
