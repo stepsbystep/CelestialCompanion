@@ -8,7 +8,8 @@ services:
       # Pass your GitHub repository URL here
       - REPO_URL=https://github.com/stepsbystep/celestialcompanion.git
     restart: always
-labels:
+    
+    labels:
       - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-web.rule=Host(`celestialcompanion.vps02.chicommons.coop`)
       - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-web.entrypoints=web
       - traefik.http.services.barry-r-and-d-celestial-cldznl-52-web.loadbalancer.server.port=8501
@@ -31,3 +32,7 @@ labels:
       - traefik.http.services.celestialcompanion-service.loadbalancer.server.scheme=http
       - traefik.http.routers.celestialcompanion-web.service=celestialcompanion-service
       - traefik.http.routers.celestialcompanion-websecure.service=celestialcompanion-service
+
+networks:
+  dokploy-network:
+    external: true
