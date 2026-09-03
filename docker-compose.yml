@@ -8,3 +8,26 @@ services:
       # Pass your GitHub repository URL here
       - REPO_URL=https://github.com/stepsbystep/celestialcompanion.git
     restart: always
+labels:
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-web.rule=Host(`celestialcompanion.vps02.chicommons.coop`)
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-web.entrypoints=web
+      - traefik.http.services.barry-r-and-d-celestial-cldznl-52-web.loadbalancer.server.port=8501
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-web.service=barry-r-and-d-celestial-cldznl-52-web
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-web.middlewares=redirect-to-https@file
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-websecure.rule=Host(`celestialcompanion.vps02.chicommons.coop`)
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-websecure.entrypoints=websecure
+      - traefik.http.services.barry-r-and-d-celestial-cldznl-52-websecure.loadbalancer.server.port=8501
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-websecure.barry-r-and-d-celestial-cldznl-52-websecure
+      - traefik.http.routers.barry-r-and-d-celestial-cldznl-52-websecure.tls.certresolver=letsencrypt
+      - traefik.docker.network=dokploy-network
+      - traefik.enable=true
+      - traefik.http.routers.celestialcompanion-web.rule=Host(`celestialcompanion.vps02.chicommons.coop`)
+      - traefik.http.routers.celestialcompanion-web.entrypoints=web
+      - traefik.http.routers.celestialcompanion-web.middlewares=redirect-to-https@file
+      - traefik.http.routers.celestialcompanion-websecure.rule=Host(`celestialcompanion.vps02.chicommons.coop`)
+      - traefik.http.routers.celestialcompanion-websecure.entrypoints=websecure
+      - traefik.http.routers.celestialcompanion-websecure.tls.certresolver=letsencrypt
+      - traefik.http.services.celestialcompanion-service.loadbalancer.server.port=8501
+      - traefik.http.services.celestialcompanion-service.loadbalancer.server.scheme=http
+      - traefik.http.routers.celestialcompanion-web.service=celestialcompanion-service
+      - traefik.http.routers.celestialcompanion-websecure.service=celestialcompanion-service
