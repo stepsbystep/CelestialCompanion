@@ -4,8 +4,8 @@ services:
     container_name: celestial
     ports:
       - "8501:8501"
-    environment:
-      - REPO_URL=https://github.com/stepsbystep/celestialcompanion.git
+    volumes:
+      - ./code
     restart: always
     
     labels:
