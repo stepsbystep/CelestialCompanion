@@ -1,11 +1,17 @@
 services:
   celestialcompanion:
     build: .
-    container_name: celestial
-    ports:
-      - "8501:8501"
-    restart: always
-    
+    command: >
+      streamlit run CelestialCompanion.py
+      #--server.port=8501
+      --server.address=0.0.0.0
+      --server.headless=true
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+    environment:
+      - AUTH_KEY=${AUTH_KEY}
+
 networks:
   dokploy-network:
     external: true

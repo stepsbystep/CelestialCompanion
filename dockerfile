@@ -5,12 +5,10 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+RUN pip install --upgrade pip
 
-# Copy a startup script that clones the code and starts Streamlit
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+WORKDIR /code
 
-EXPOSE 8501
+COPY . .
 
-ENTRYPOINT ["/entrypoint.sh"]
+RUN pip install --no-cache-dir -r requirements.txt 
