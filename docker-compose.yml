@@ -4,6 +4,8 @@ services:
     container_name: celestial
     ports:
       - "8501:8501"
+    volumes:
+      - ./code
     restart: always
     
 networks:
