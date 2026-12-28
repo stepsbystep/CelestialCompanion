@@ -1,7 +1,7 @@
 pyephem
 streamlit
 pytz
-streamlit-javascript
+#streamlit-javascript
 streamlit_js_eval
 matplotlib
 geopy

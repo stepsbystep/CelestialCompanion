@@ -2,8 +2,8 @@ import pandas as pd
 import io
 import pytz
 import matplotlib
-#from backports.zoneinfo import ZoneInfo
-from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta, timezone
 import ephem
 import datetime as dt
 from datetime import datetime as dtdt
@@ -380,14 +380,19 @@ def streamReadIm(fileLoc):
 def main():    
     import streamlit as st
     import time
-    from streamlit_javascript import st_javascript
-    from streamlit_js_eval import streamlit_js_eval, get_geolocation
+    #from streamlit_javascript import st_javascript
+    from streamlit_js_eval import get_geolocation
     
-    localTimeZone = st_javascript("""await (async () => {
-            const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-            console.log(userTimezone)
-            return userTimezone
-            })().then(returnValue => returnValue)""")
+    
+    # Get the user's browser timezone string (e.g., "America/Chicago")
+    localTimeZone = st.context.timezone
+
+    
+    #localTimeZone = st_javascript("""await (async () => {
+    #        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    #        console.log(userTimezone)
+    #        return userTimezone
+    #        })().then(returnValue => returnValue)""")
 
     geolocator=geoloc()
 
@@ -466,15 +471,15 @@ def main():
            if submitted:
                st.write("slider", slider_val, "checkbox", checkbox_val)
 
-    st.title("Celestial Companion")
+    st.title("Celestial Companion", anchor=False)
     placeholderTime=st.empty()
     with placeholderTime.container():
         #with COLB1:
         d=LocalTimeNow(localTimeZone)
         if localCity!=None:
-            st.subheader(f"{localCity}, {DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}")
+            st.subheader(f"{localCity}, {DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
         else:
-            st.subheader(f"{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}")
+            st.subheader(f"{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
     
     TAB1, TAB2, TAB3, TAB4, TAB5 = st.tabs(["Celestial Globe", "Moon Phases", "Table", "Why", "About"])
     
@@ -505,9 +510,9 @@ def main():
                 with placeholderTime.container():
                     d=LocalTimeNow(localTimeZone)
                     if localCity!=None:
-                        st.subheader(f"{localCity}, {DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}")
+                        st.subheader(f"{localCity}, {DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
                     else:
-                        st.subheader(f"{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}")
+                        st.subheader(f"{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
                     znow=datetime.now()
                     delay=1-(znow-datetime(znow.year,znow.month,znow.day,znow.hour,znow.minute, znow.second)).total_seconds()
                     time.sleep(delay)
@@ -559,16 +564,16 @@ def main():
                     with COL1:
                         st.markdown(f"**{cob[0]}**")
                     with COL2:
-                        st.markdown(f"{ShortDaysOfTheWeek[cob[1][0].weekday()]} {cob[1][0].strftime('%H:%M')}")
+                        print(f'cob {cob}') #!!!
+                        st.markdown(f"{ShortDaysOfTheWeek[cob[1]['Rising Time'].weekday()]} {cob[1]['Rising Time'].strftime('%H:%M')}")
                     with COL3:
-                        st.progress(cob[1][2])
+                        st.progress(cob[1]['Position'])
                     with COL4:
-                        st.markdown(f"{ShortDaysOfTheWeek[cob[1][1].weekday()]} {cob[1][1].strftime('%H:%M')}")  
+                        st.markdown(f"{ShortDaysOfTheWeek[cob[1]['Setting Time'].weekday()]} {cob[1]['Setting Time'].strftime('%H:%M')}")  
                     with COL5:
-                         zspace=".........."
-                         st.markdown(f"<div style='text-align: center'>{cob[1][3]}</div>",unsafe_allow_html=True)
+                        st.markdown(f"<div style='text-align: center'>{cob[1]['Azimuth']}</div>",unsafe_allow_html=True)
                     with COL6:
-                         st.markdown(f"<div style='text-align: center'>{cob[1][4]}</div>",unsafe_allow_html=True)
+                        st.markdown(f"<div style='text-align: center'>{cob[1]['Altitude']}</div>",unsafe_allow_html=True)
                 st.divider()
                 with st.expander("For more information this table of celestial objects click here ..."):
                     st.markdown(f"This is a table of the rising and setting times and the relative position in transit of the Sun, Moon, the planets, and the dwarf planet Pluto. The progress indicator for each celestial body indicates its relative transit from rising to setting as of {d2.strftime('%H:%M')}. Positions update on the quarter hour. Times are for your location if you give permission for the app to read your position, or for Chicago otherwise.")
@@ -577,7 +582,7 @@ def main():
         with TAB2:
             placeholder2.empty()
             with placeholder2.container():
-                st.header("Current Phase of the Moon")
+                st.header("Current Phase of the Moon", anchor=False)
                 st.pyplot(plotMoonPhase(localTimeZone, localLat, localLong))
                 st.markdown("Dates are for the next new and full moons. The orange line and circle indicate the current moon phase. Illustration credit Wikipedia: Andonee - Own work [CC BY-SA 4.0](htps://commons.wikimedia.org/w/index.php?curid=38635547)")
         with TAB1:
