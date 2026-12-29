@@ -76,12 +76,13 @@ def subHeaderWithTime():
         #with COLB1:
         d=LocalTimeNow(localTimeZone)
         if sss.localCity not in [None, 'not located']:
-            if not is_mobile():
+            #if not is_mobile():
+            if True:
                 st.subheader(f"{sss.localCity}, {DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
-            else:
-                st.subheader(f"{sss.localCity}<br>{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False, unsafe_allow_html=True)
-                #st.subheader(f"{sss.localCity}")
-                #st.subheader(f"{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
+            #else:
+            #    st.markdown("{###sss.localCity}<br>{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", unsafe_allow_html=True)
+            #    #st.subheader(f"{sss.localCity}")
+            #    #st.subheader(f"{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
         else:
             st.subheader(f"{DaysOfTheWeek[dayOfTheWeekNum(localTimeZone)]}, {d.strftime('%B')} {d.day}, {d.strftime('%H:%M:%S')}", anchor=False)
 
