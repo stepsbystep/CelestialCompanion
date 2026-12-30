@@ -108,7 +108,7 @@ def Celestial(lTimeZone, lat=0, long=0):
         risingTime=convertLocalTime(risingTime, lTimeZone) 
         settingTime=convertLocalTime(settingTime, lTimeZone)
         pos=(LocalTimeNow(lTimeZone)-risingTime)/(settingTime-risingTime)
-        if pos <0:
+        if pos <0: 
             pos=0
         elif pos>= 1:
             pos=.995           

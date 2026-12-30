@@ -5,4 +5,4 @@ pytz
 drawsvg
 streamlit_js_eval
 matplotlib
-geopy
+geopy 

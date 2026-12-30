@@ -9,6 +9,6 @@ RUN pip install --upgrade pip
 
 WORKDIR /code
 
-COPY . .
+COPY . . 
 
 RUN pip install --no-cache-dir -r requirements.txt 

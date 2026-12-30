@@ -96,7 +96,7 @@ lastMinute=-99
 with TAB3:
                 
     #if TAB3.open:
-    @st.fragment(run_every="300s")
+    @st.fragment(run_every="300s") 
     def CelestialTable():
         #with placeholder3.container():
             st.write('''<style>
