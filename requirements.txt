@@ -2,6 +2,7 @@ pyephem
 streamlit
 pytz
 #streamlit-javascript
+drawsvg
 streamlit_js_eval
 matplotlib
 geopy
