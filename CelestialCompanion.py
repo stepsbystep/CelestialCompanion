@@ -1,7 +1,7 @@
 import pandas as pd
 import io
 import pytz
-import matplotlib
+#import matplotlib
 from zoneinfo import ZoneInfo
 import datetime as dt
 from datetime import datetime as dtdt
@@ -12,6 +12,7 @@ from geopy.geocoders import Nominatim
 import warnings
 from Celestial_fns import *
 from Celestial_location import *
+from Celestial_NewImages import *
 sss=st.session_state
 
 DaysOfTheWeek=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
@@ -96,7 +97,7 @@ lastMinute=-99
 with TAB3:
                 
     #if TAB3.open:
-    @st.fragment(run_every="300s") 
+    @st.fragment(run_every="60s")
     def CelestialTable():
         #with placeholder3.container():
             st.write('''<style>
@@ -151,17 +152,28 @@ with TAB3:
 with TAB2:
 
     st.header("Current Phase of the Moon", anchor=False)
-    st.pyplot(plotMoonPhase(localTimeZone, localLat, localLong))
+    canvas=plotMoonPhase(localTimeZone, localLat, localLong)
+    html_payload = f"""
+    <div style="display:flex; justify-content:center;">
+    {canvas.as_svg()}
+    </div>
+    """
+    st.iframe(html_payload)
     st.markdown("Dates are for the next new and full moons. The orange line and circle indicate the current moon phase. Illustration credit Wikipedia: Andonee - Own work [CC BY-SA 4.0](htps://commons.wikimedia.org/w/index.php?curid=38635547)")
 
 
 with TAB1:
 
     #if TAB1.open:
-    @st.fragment(run_every="300s")
+    @st.fragment(run_every="60s")
     def CelestialGlobe():
         CP=CelestialPicture(localTimeZone, localLat, localLong)
-        st.pyplot(CP)
+        html_payload = f"""
+        <div style="display:flex; justify-content:center;">
+        {CP.as_svg()}
+        </div>
+        """
+        st.iframe(html_payload)
         deg=u"\u00b0"
         with st.expander("For more information this chart of celestial objects click here ..."):
             st.markdown(f"This chart shows the celestial objects oriented as an observer facing South would see them. Objects rise to East, which is on the left side of the chart, and set in the West, which is the right side of the chart. The South is at the top of the chart and North is at the bottom.")
