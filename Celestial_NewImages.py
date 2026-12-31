@@ -68,7 +68,7 @@ def plotMoonPhase(lTimeZone, lat=0, long=0):
     nextNewDate=to_string(f"{DaysOfTheWeek[nextNewMoon.datetime().isoweekday()]}, {nextNewMoon.datetime().strftime('%B')} {nextNewMoon.datetime().day}")
     canvas.append(dw.Text(nextNewDate, x=50, y=60, font_size=20))
     canvas.append(dw.Text(nextFullDate, x=-210, y=60,  font_size=20))
-    return(canvas)    
+    return canvas.as_svg()    
 
 # hovertext
 # https://mplcursors.readthedocs.io/en/stable/
@@ -100,11 +100,17 @@ def rCircle( xyLoc, radius, edgecolor, label="", stroke_width=3):
         bundle.append(dw.Raw(f'<title>{label}</title>'))
         return bundle
 
-def addLabel(obj,label):
-    bundle = dw.Group()
+#def addLabel(obj,label):
+#    bundle = dw.Group()
+#    bundle.append(obj)
+#    bundle.append(dw.Raw(f'<title>{label}</title>'))
+#    return bundle
+
+def addLabel(obj,hoverLabel):
+    bundle = dw.Group(class_='interactive-item', data_tooltip=hoverLabel)
     bundle.append(obj)
-    bundle.append(dw.Raw(f'<title>{label}</title>'))
     return bundle
+    
 
 def CelestialPicture(lTimeZone, lat=0, long=0):
     import matplotlib.pyplot as plt,numpy as np
@@ -257,12 +263,89 @@ def CelestialPicture(lTimeZone, lat=0, long=0):
         title=dw.Text("South", x=0, y=-285, center=True, stroke='black', fill='red', stroke_width=0.5,
                       font_size=36, font_weight='bold') 
     canvas.append(title)
-    return canvas
+    return canvas.as_svg()
         
 
-import streamlit as st
-@st.cache_resource
-def streamReadIm(fileLoc):
-    import matplotlib.pyplot as plt
-    return plt.imread(fileLoc)
+def jsHtmlCssHover(canvas):
+    # 2. Wrap the SVG in HTML with cross-platform touch/mouse handling
+    html_wrapper = f"""
+    <style>
+    body {{
+        margin: 0;
+        font-family: sans-serif;
+        /* Prevent text/image selection callouts on iOS/Android */
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }}
+    svg {{
+        touch-action: manipulation;
+    }}
+    svg image {{
+        /* Prevents OS "Save/Copy Image" popup and ensures touch hits the <g> cleanly */
+        pointer-events: none;
+    }}
+    .interactive-item {{
+        cursor: pointer;
+        /* Transparent hit-box fallback if image pointer-events are disabled */
+        pointer-events: bounding-box; 
+    }}
+    #custom-tooltip {{
+        position: fixed;
+        display: none;
+        background: rgba(20, 20, 20, 0.92);
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        pointer-events: none;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        max-width: 220px;
+    }}
+    </style>
 
+    {canvas}
+    <div id="custom-tooltip"></div>
+
+    <script>
+    const tooltip = document.getElementById('custom-tooltip');
+    const items = document.querySelectorAll('.interactive-item');
+
+    function showTooltip(e, text) {{
+        tooltip.textContent = text;
+        tooltip.style.display = 'block';
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        tooltip.style.left = (clientX + 12) + 'px';
+        tooltip.style.top = (clientY - 28) + 'px';
+    }}
+
+    function hideTooltip() {{
+        tooltip.style.display = 'none';
+    }}
+
+    items.forEach(item => {{
+        const text = item.getAttribute('data-tooltip');
+
+        // Desktop hover
+        item.addEventListener('mousemove', (e) => showTooltip(e, text));
+        item.addEventListener('mouseleave', hideTooltip);
+
+        // Mobile/iPad tap (prevents context menu & multi-triggering)
+        item.addEventListener('touchstart', (e) => {{
+        e.preventDefault();
+        e.stopPropagation();
+        showTooltip(e, text);
+        }}, {{ passive: false }});
+    }});
+
+    // Dismiss tooltip when tapping anywhere else on the screen
+    document.addEventListener('touchstart', (e) => {{
+        if (!e.target.closest('.interactive-item')) {{
+        hideTooltip();
+        }}
+    }});
+    </script>
+    """
+    return html_wrapper
