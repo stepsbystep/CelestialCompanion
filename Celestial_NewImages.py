@@ -38,7 +38,7 @@ def plotMoonPhase(lTimeZone, lat=0, long=0):
     decPhase=(LOC.date-lastNewMoon)/(nextNewMoon-lastNewMoon)
     phase=(-decPhase+.25)*2*pi
 
-    canvas = dw.Drawing(800, 600, origin='center')
+    canvas = dw.Drawing(700, 600, origin='center')
 
     background=dw.Rectangle(-400, -300, 800, 600, fill='white', stroke='none')
     canvas.append(background)
@@ -70,9 +70,7 @@ def plotMoonPhase(lTimeZone, lat=0, long=0):
     canvas.append(dw.Text(nextFullDate, x=-210, y=60,  font_size=20))
     return canvas.as_svg()    
 
-# hovertext
-# https://mplcursors.readthedocs.io/en/stable/
-# https://github.com/anntzer/mplcursors/issues/23
+
 from math import pi, sin, cos
 def getXY(az, alt):
     R=0.5*pi+alt
@@ -84,10 +82,7 @@ def sCircle( xyLoc, radius, color, label=""):
     if label=="":
         return pC
     else:
-        bundle = dw.Group()
-        bundle.append(pC)
-        bundle.append(dw.Raw(f'<title>{label}</title>'))
-        return bundle
+        return addLabel(pC,label)
     
 def rCircle( xyLoc, radius, edgecolor, label="", stroke_width=3):
     pC = dw.Circle(cx=xyLoc[0], cy=xyLoc[1], r=radius, stroke=edgecolor, 
@@ -95,16 +90,7 @@ def rCircle( xyLoc, radius, edgecolor, label="", stroke_width=3):
     if label=="":
         return pC
     else:
-        bundle = dw.Group()
-        bundle.append(pC)
-        bundle.append(dw.Raw(f'<title>{label}</title>'))
-        return bundle
-
-#def addLabel(obj,label):
-#    bundle = dw.Group()
-#    bundle.append(obj)
-#    bundle.append(dw.Raw(f'<title>{label}</title>'))
-#    return bundle
+        return addLabel(pC,label)
 
 def addLabel(obj,hoverLabel):
     bundle = dw.Group(class_='interactive-item', data_tooltip=hoverLabel)
@@ -113,9 +99,13 @@ def addLabel(obj,hoverLabel):
     
 
 def CelestialPicture(lTimeZone, lat=0, long=0):
+    
     import matplotlib.pyplot as plt,numpy as np
     from math import pi, tan
     import ephem
+
+    cWidth=700
+    cHeight=650
 
     if lat != 0:
         LOC = ephem.Observer()
@@ -173,8 +163,8 @@ def CelestialPicture(lTimeZone, lat=0, long=0):
     #print(riseFrac,relRise,darkness)
         
     xfac=1.01
-    xr=[-xfac*400,xfac*400]
-    yr=[xfac*300,-xfac*300]
+    xr=[-xfac*cWidth/2,xfac*cWidth/2]
+    yr=[xfac*cHeight/2,-xfac*cHeight/2]
 
     zLeg=[0.02, 0.22, 0.41, 0.61, 0.80]
     legX=[]
@@ -187,9 +177,9 @@ def CelestialPicture(lTimeZone, lat=0, long=0):
     legendColorsDay={'Sun': 'black','Moon': 'black','Mercury': 'black','Venus': 'black','Mars': 'black','Jupiter': 'black','Saturn': 'black', 'Uranus': 'black', 'Neptune': 'black','Pluto': 'black'}
     legendColorsNight={'Sun': 'black','Moon': 'black','Mercury': 'red','Venus': 'black','Mars': 'red','Jupiter': 'red','Saturn': 'red', 'Uranus': 'black', 'Neptune': 'black','Pluto': 'black'}
     
-    canvas = dw.Drawing(800, 600, origin='center')
+    canvas = dw.Drawing(cWidth, cHeight, origin='center')
 
-    background=dw.Rectangle(-400, -300, 800, 600, fill='white', stroke='none')
+    background=dw.Rectangle(-cWidth/2, -cHeight/2, cWidth, cHeight, fill='white', stroke='none')
     canvas.append(background)
         
     nx, ny = 50.,50.
@@ -198,24 +188,28 @@ def CelestialPicture(lTimeZone, lat=0, long=0):
 
     from matplotlib.colors import Normalize
     norm = Normalize(0, 1)
-    r=100
-    circle0 = sCircle((0, 0), .49*pi*r, color='black', label='Not visible in daytime because below the horizon')
-    circle1 = sCircle((0, 0), 0.025*pi*r, color='red', label='origin')
-    circle2 = rCircle((0, 0),.5*pi*r, edgecolor='red', label='This is the horizon', stroke_width=3)
+    r=cHeight/2*.98
+    circle0 = sCircle((0, 0), 0.025*r, color='red', label='origin')
+    circle1 = sCircle((0, 0), .48*r, color='black', label='Not visible in daytime because below the horizon')
+    circle2 = rCircle((0, 0),.5*r, edgecolor='red', label='This is the horizon', stroke_width=5)
     # https://stackoverflow.com/questions/51020192/circle-plot-with-color-bar
-    circle2a = sCircle((0, 0), pi*r, color=cmap(norm(darkness)), label='The is the region of daytime visibility')
+    #circle2a = sCircle((0, 0), .97*r, color=cmap(norm(darkness)), label='The is the region of daytime visibility')
     if darkness < .75:
-        circle2a = sCircle((0, 0), pi*r, color="#7d7df8", label='The is the region of daytime visibility')
-        circle3 = rCircle((0, 0),pi*r, edgecolor='blue', label='This is the total vertical, looking straight up')
+        circle2a = sCircle((0, 0), .98*r, color="#7d7df8", label='The is the region of daytime visibility')
+        circle3 = rCircle((0, 0),  r, edgecolor='blue', stroke_width=8,
+            label='This is the total vertical, looking straight up')
     else:
-        circle2a = sCircle((0, 0), pi*r, color='#3333aa', label='The is the region of daytime visibility')
-        circle3 = rCircle((0, 0),pi*r, edgecolor='black', label='This is the total vertical, looking straight up')
+        circle2a = sCircle((0, 0), .98*r, color='#3333aa', label='The is the region of daytime visibility')
+        circle3 = rCircle((0, 0), r, edgecolor='black', stroke_width=8,
+            label='This is the total vertical, looking straight up')
 
-    canvas.append(circle2a)
-    canvas.append(circle0)
-    canvas.append(circle1)
-    canvas.append(circle2)
     canvas.append(circle3)
+    canvas.append(circle2a)
+    canvas.append(circle2)
+    canvas.append(circle1)
+    canvas.append(circle0)
+
+
 
     # set celestial objects
     doLegend=True
@@ -237,7 +231,7 @@ def CelestialPicture(lTimeZone, lat=0, long=0):
             numPhase=int(decPhase*7.999)
             fName='Moon-'+moonPhasesSuf[numPhase]
         mag=zoomMag*cobZoom[cob.name]
-        im=dw.Image(xy[0]*r-mag/2, -xy[1]*r-mag/2, mag, mag, path=f'images/{fName}.png', data=None, 
+        im=dw.Image(xy[0]*cWidth/6.5-mag/2, -xy[1]*cHeight/6.5-mag/2, mag, mag, path=f'images/{fName}.png', data=None, 
                 embed=True, mime_type=None)
         im=addLabel(im,cob.name)
         canvas.append(im)
@@ -249,18 +243,18 @@ def CelestialPicture(lTimeZone, lat=0, long=0):
                 tColor=legendColorsNight[cob.name]
             
             xy=legendLocs[cob.name]
-            text=dw.Text(cob.name, x=xy[0], y=xy[1], font_size=16, stroke=tColor)
+            text=dw.Text(cob.name, x=xy[0]+55, y=xy[1], font_size=16, stroke=tColor)
             canvas.append(text)
             mag=50
-            im=dw.Image(xy[0]+50, xy[1]-30, mag, mag, path=f'images/{fName}.png', data=None, 
+            im=dw.Image(xy[0], xy[1]-30, mag, mag, path=f'images/{fName}.png', data=None, 
                 embed=True, mime_type=None)
             canvas.append(im)
 
     if darkness < .75:
-        title=dw.Text("South", x=0, y=-285, center=True, stroke='black', fill='red', stroke_width=0.5,
+        title=dw.Text("South", x=0, y=-cHeight/2+30, center=True, stroke='black', fill='red', stroke_width=0.5,
                       font_size=36, font_weight='bold') 
     else: 
-        title=dw.Text("South", x=0, y=-285, center=True, stroke='black', fill='red', stroke_width=0.5,
+        title=dw.Text("South", x=0, y=-cHeight/2+30, center=True, stroke='black', fill='red', stroke_width=0.5,
                       font_size=36, font_weight='bold') 
     canvas.append(title)
     return canvas.as_svg()
