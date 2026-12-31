@@ -261,28 +261,26 @@ def CelestialPicture(lTimeZone, lat=0, long=0):
         
 
 def jsHtmlCssHover(canvas):
-    # 2. Wrap the SVG in HTML with cross-platform touch/mouse handling
     html_wrapper = f"""
     <style>
     body {{
         margin: 0;
         font-family: sans-serif;
-        /* Prevent text/image selection callouts on iOS/Android */
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;
     }}
     svg {{
-        touch-action: manipulation;
+        touch-action: auto;
     }}
     svg image {{
-        /* Prevents OS "Save/Copy Image" popup and ensures touch hits the <g> cleanly */
         pointer-events: none;
     }}
     .interactive-item {{
         cursor: pointer;
-        /* Transparent hit-box fallback if image pointer-events are disabled */
-        pointer-events: bounding-box; 
+    }}
+    .interactive-item:has(image) {{
+        pointer-events: bounding-box;
     }}
     #custom-tooltip {{
         position: fixed;
@@ -306,11 +304,9 @@ def jsHtmlCssHover(canvas):
     const tooltip = document.getElementById('custom-tooltip');
     const items = document.querySelectorAll('.interactive-item');
 
-    function showTooltip(e, text) {{
+    function showTooltip(clientX, clientY, text) {{
         tooltip.textContent = text;
         tooltip.style.display = 'block';
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         tooltip.style.left = (clientX + 12) + 'px';
         tooltip.style.top = (clientY - 28) + 'px';
     }}
@@ -321,25 +317,54 @@ def jsHtmlCssHover(canvas):
 
     items.forEach(item => {{
         const text = item.getAttribute('data-tooltip');
+        let startX = 0, startY = 0, isDragging = false;
 
         // Desktop hover
-        item.addEventListener('mousemove', (e) => showTooltip(e, text));
+        item.addEventListener('mousemove', (e) => showTooltip(e.clientX, e.clientY, text));
         item.addEventListener('mouseleave', hideTooltip);
 
-        // Mobile/iPad tap (prevents context menu & multi-triggering)
+        // Mobile: Record touch start without blocking scroll or pinch-zoom
         item.addEventListener('touchstart', (e) => {{
-        e.preventDefault();
-        e.stopPropagation();
-        showTooltip(e, text);
-        }}, {{ passive: false }});
+        if (e.touches.length > 1) {{
+            isDragging = true;
+            return;
+        }}
+        isDragging = false;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        }}, {{ passive: true }});
+
+        // Mobile: If finger moves more than 8px, treat it as panning/scrolling
+        item.addEventListener('touchmove', (e) => {{
+        if (e.touches.length > 1) {{
+            isDragging = true;
+            return;
+        }}
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        const dy = Math.abs(e.touches[0].clientY - startY);
+        if (dx > 8 || dy > 8) {{
+            isDragging = true;
+            hideTooltip();
+        }}
+        }}, {{ passive: true }});
+
+        // Mobile: Only show tooltip on a clean stationary tap
+        item.addEventListener('touchend', (e) => {{
+        if (!isDragging && e.changedTouches.length === 1) {{
+            e.stopPropagation();
+            const touch = e.changedTouches[0];
+            showTooltip(touch.clientX, touch.clientY, text);
+        }}
+        }});
     }});
 
-    // Dismiss tooltip when tapping anywhere else on the screen
-    document.addEventListener('touchstart', (e) => {{
+    // Dismiss tooltip when tapping empty space
+    document.addEventListener('touchend', (e) => {{
         if (!e.target.closest('.interactive-item')) {{
         hideTooltip();
         }}
     }});
     </script>
+
     """
     return html_wrapper
